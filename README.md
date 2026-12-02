@@ -8,12 +8,9 @@
 
 > The ktayl-solution **insurance-LOB modular monolith** — a single Spring Boot application whose
 > business domains are **Spring Modulith modules** (one deployable, one Postgres, schema-per-module),
-> running on the self-hosted ktayl-solution Kubernetes IS. It integrates with the existing platform
-> (the live **PAS** `ktayl-policy-service`, **ERPNext** GL, **Authentik** SSO) rather than rebuilding
+> designed to run on a self-hosted Kubernetes IS. It integrates with the surrounding platform
+> (a **PAS** `ktayl-policy-service`, **ERPNext** GL, **Authentik** SSO) rather than rebuilding
 > it. First module: **Billing** — the premium-to-cash link (bound policy → invoice → payment → GL).
-
-**Live docs:** https://andrelair-platform.github.io/ktayl-core/ *(added with the first docs slice)*
-**Platform docs:** https://andrelair-platform.github.io/minicloud-platform-docs/
 
 ---
 
