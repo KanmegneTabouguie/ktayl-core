@@ -46,10 +46,11 @@ class PolicyServiceTest {
     @Test
     void allow_activates_and_saves_as_before() {
         Policy policy = submittedPolicy();
-        when(policies.findById(policy.id())).thenReturn(Optional.of(policy));
+        when(policies.findForUpdate(policy.id())).thenReturn(Optional.of(policy));
         when(screening.screen(any(PartyRef.class), anyString(), anyString()))
                 .thenReturn(new ScreeningOutcome("ALLOW", null, "v-2026-11-16"));
 
+        when(policies.nextSerial(anyString())).thenReturn(1);
         Policy result = svc.activate(policy.id(), "kanmegnea");
 
         assertThat(result.status()).isEqualTo(PolicyStatus.ACTIVE);
@@ -65,7 +66,7 @@ class PolicyServiceTest {
     void hold_blocks_the_bind_and_leaves_the_policy_submitted_unsaved() {
         Policy policy = submittedPolicy();
         UUID alert = UUID.randomUUID();
-        when(policies.findById(policy.id())).thenReturn(Optional.of(policy));
+        when(policies.findForUpdate(policy.id())).thenReturn(Optional.of(policy));
         when(screening.screen(any(PartyRef.class), anyString(), anyString()))
                 .thenReturn(new ScreeningOutcome("HOLD", alert, null));
 

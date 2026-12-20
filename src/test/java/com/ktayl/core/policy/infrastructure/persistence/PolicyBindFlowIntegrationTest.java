@@ -5,13 +5,20 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ktayl.core.policy.application.CreatePolicyCommand;
 import com.ktayl.core.policy.application.PolicyService;
+import com.ktayl.core.policy.application.UpdatePolicyCommand;
+import com.ktayl.core.policy.domain.IllegalPolicyTransitionException;
 import com.ktayl.core.policy.domain.Policy;
 import com.ktayl.core.policy.domain.PolicyAlreadyExistsException;
 import com.ktayl.core.policy.domain.PolicyStatus;
 import com.ktayl.core.screening.api.ScreeningGate;
 import com.ktayl.core.screening.api.ScreeningOutcome;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -20,6 +27,11 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -124,7 +136,7 @@ class PolicyBindFlowIntegrationTest {
     @Test
     void update_persists_new_details_on_a_draft_and_audits_it() {
         var p = policies.create(cmd("POL-UPD-1"), "svc.underwriting");
-        policies.update(p.id(), new com.ktayl.core.policy.application.UpdatePolicyCommand(
+        policies.update(p.id(), new UpdatePolicyCommand(
                 "ACME RENAMED", "AVIATION", java.time.LocalDate.of(2026, 3, 1), java.time.LocalDate.of(2027, 3, 1)),
                 "agent.kanmegnea");
         var reread = policies.get(p.id());
@@ -151,5 +163,73 @@ class PolicyBindFlowIntegrationTest {
         assertThat(cancel.getReason()).isEqualTo("NON_PAYMENT");
         assertThat(cancel.getActorId()).isEqualTo("agent.kanmegnea");
         assertThat(cancel.getFromStatus()).isEqualTo("ACTIVE");
+    }
+
+    @Autowired JdbcTemplate jdbc;
+
+    @Test
+    void assignsAtActivationUsingEditedDraftAndPreservesBothReferences() {
+        var id = policies.create(cmd("UW-ABCDEF012345"), "agent").id();
+        policies.update(id, new UpdatePolicyCommand(
+                "ACME", "COMM_PROP", LocalDate.of(2027, 1, 1), LocalDate.of(2028, 1, 1)), "agent");
+        assertThat(policies.submit(id, "agent").contractNumber()).isNull();
+        assertThat(policies.activate(id, "agent").contractNumber()).isEqualTo("CP-27-0000001");
+        policies.cancel(id, "NON_PAYMENT", "agent");
+        assertThat(policies.findByContractNumber("cp270000001").orElseThrow().id()).isEqualTo(id);
+        assertThat(policies.findByPolicyNumber("UW-ABCDEF012345").orElseThrow().contractNumber())
+                .isEqualTo("CP-27-0000001");
+    }
+
+    @Test
+    void exhaustedRangeStopsIssuance() {
+        var id = policies.create(cmd("UW-FULL"), "agent").id();
+        policies.submit(id, "agent");
+        jdbc.update("INSERT INTO policy.contract_counter VALUES ('MA-26', 9999999)");
+        assertThatThrownBy(() -> policies.activate(id, "agent"))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("exhausted");
+        assertThat(policies.get(id).contractNumber()).isNull();
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void concurrentActivationsAllocateOncePerPolicy() throws Exception {
+        var ids = List.of("UW-A", "UW-B").stream().map(number -> {
+            var id = policies.create(cmd(number), "agent").id();
+            policies.update(id, new UpdatePolicyCommand(
+                    "ACME", "ENGINEERING", LocalDate.of(2026, 1, 1), LocalDate.of(2027, 1, 1)), "agent");
+            return policies.submit(id, "agent").id();
+        }).toList();
+        try (var pool = Executors.newFixedThreadPool(3)) {
+            var start = new CyclicBarrier(3);
+            var results = Stream.of(ids.getFirst(), ids.getFirst(), ids.getLast())
+                    .map(id -> pool.submit(() -> {
+                        start.await(10, TimeUnit.SECONDS);
+                        try {
+                            return policies.activate(id, "agent").contractNumber();
+                        } catch (IllegalPolicyTransitionException conflict) {
+                            return "conflict";
+                        }
+                    })).toList();
+            var numbers = new ArrayList<String>();
+            for (var result : results) {
+                numbers.add(result.get(20, TimeUnit.SECONDS));
+            }
+            assertThat(numbers).containsExactlyInAnyOrder("EN-26-0000001", "EN-26-0000002", "conflict");
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void rollbackReleasesSerialAndRestoresSubmittedPolicy(@Autowired PlatformTransactionManager manager) {
+        var id = policies.create(cmd("UW-ROLLBACK"), "agent").id();
+        policies.submit(id, "agent");
+        new TransactionTemplate(manager).executeWithoutResult(tx -> {
+            assertThat(policies.activate(id, "agent").contractNumber()).isEqualTo("MA-26-0000001");
+            tx.setRollbackOnly();
+        });
+        assertThat(policies.get(id).status()).isEqualTo(PolicyStatus.SUBMITTED);
+        assertThat(policies.get(id).contractNumber()).isNull();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM policy.contract_counter WHERE prefix='MA-26'",
+                Integer.class)).isZero();
     }
 }

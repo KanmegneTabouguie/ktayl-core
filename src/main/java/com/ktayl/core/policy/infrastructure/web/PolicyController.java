@@ -39,7 +39,7 @@ public class PolicyController {
     public record UpdatePolicyRequest(String holder_name, String product_code,
             LocalDate effective_date, LocalDate expiry_date) {}
 
-    public record PolicyResponse(UUID id, String policy_number, String holder_name, String product_code,
+    public record PolicyResponse(UUID id, String policy_number, String contract_number, String holder_name, String product_code,
             String status, LocalDate effective_date, LocalDate expiry_date) {}
 
     /** The PAS list envelope, carried forward verbatim: {@code {"items":[…],"next_cursor":…}}. */
@@ -61,9 +61,10 @@ public class PolicyController {
 
     /**
      * List policies — the PAS contract carried forward verbatim: always {@code 200} with a
-     * {@code {"items":[…],"next_cursor":…}} envelope (NOT a single object / 404). Two modes:
+     * {@code {"items":[…],"next_cursor":…}} envelope (NOT a single object / 404). Three modes:
      * <ul>
      *   <li>{@code ?policy_number=} → the 409-resolve lookup (a 0/1-item list; underwriting filters client-side);</li>
+     *   <li>{@code ?contract_number=} → exact contract lookup, case insensitive with optional hyphens.</li>
      *   <li>otherwise → a keyset page (BF-POL-04): optional {@code ?status=}, {@code ?cursor=} (opaque),
      *       {@code ?limit=} (1–100, default 20). A {@code next_cursor} is returned only when a full page comes back.</li>
      * </ul>
@@ -71,15 +72,27 @@ public class PolicyController {
      */
     @GetMapping
     public ListPoliciesResponse list(
+            @RequestParam(name = "contract_number", required = false) String contractNumber,
             @RequestParam(name = "policy_number", required = false) String policyNumber,
             @RequestParam(name = "status", required = false) String status,
             @RequestParam(name = "cursor", required = false) String cursor,
             @RequestParam(name = "limit", required = false) Integer limit) {
+        if (contractNumber != null) {
+            if (policyNumber != null) {
+                throw new IllegalArgumentException("Supply only one number");
+            }
+            return new ListPoliciesResponse(policies.findByContractNumber(contractNumber)
+                    .map(p -> List.of(view(p))).orElseGet(List::of), null);
+        }
         if (policyNumber != null && !policyNumber.isBlank()) {
             List<PolicyResponse> items = policies.findByPolicyNumber(policyNumber)
                     .map(p -> List.of(view(p))).orElseGet(List::of);
             return new ListPoliciesResponse(items, null);
         }
+        return page(status, cursor, limit);
+    }
+
+    private ListPoliciesResponse page(String status, String cursor, Integer limit) {
         int size = clampLimit(limit);
         PolicyStatus statusFilter = parseStatus(status);
         PolicyCursor after = (cursor == null || cursor.isBlank()) ? null : PolicyCursor.decode(cursor);
@@ -143,7 +156,7 @@ public class PolicyController {
     }
 
     private static PolicyResponse view(Policy p) {
-        return new PolicyResponse(p.id(), p.policyNumber(), p.holderName(), p.productCode(),
+        return new PolicyResponse(p.id(), p.policyNumber(), p.contractNumber(), p.holderName(), p.productCode(),
                 p.status().name(), p.effectiveDate(), p.expiryDate());
     }
 }

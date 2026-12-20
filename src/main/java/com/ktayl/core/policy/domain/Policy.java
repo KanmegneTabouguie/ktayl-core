@@ -3,6 +3,7 @@ package com.ktayl.core.policy.domain;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.function.ToIntFunction;
 
 /**
  * The Policy aggregate — PURE business logic (hexagonal, ADR-013): zero framework / persistence / web
@@ -25,6 +26,7 @@ public final class Policy {
 
     private final UUID id;
     private final String policyNumber;   // the shared key, deterministic from the quote (idempotency)
+    private String contractNumber;
     private String holderName;           // mutable only via update(), and only while DRAFT
     private String productCode;
     private LocalDate effectiveDate;
@@ -88,8 +90,9 @@ public final class Policy {
     }
 
     /** SUBMITTED → ACTIVE (this is "bind"). */
-    public void activate(Instant now) {
+    public void activate(Instant now, ToIntFunction<String> nextSerial) {
         requireStatus(PolicyStatus.SUBMITTED, "activate");
+        contractNumber = ContractNumber.issue(productCode, effectiveDate, nextSerial);
         transitionTo(PolicyStatus.ACTIVE, now);
     }
 
@@ -140,9 +143,11 @@ public final class Policy {
 
     /** Rebuild from stored state (persistence only — the domain never knows it is persisted). */
     @SuppressWarnings("checkstyle:ParameterNumber") // data-carrier: the args ARE the persisted fields
-    public static Policy rehydrate(UUID id, String policyNumber, String holderName, String productCode,
+    public static Policy rehydrate(UUID id, String policyNumber, String contractNumber, String holderName, String productCode,
             LocalDate effectiveDate, LocalDate expiryDate, PolicyStatus status, Instant createdAt, Instant updatedAt) {
-        return new Policy(id, policyNumber, holderName, productCode, effectiveDate, expiryDate, status, createdAt, updatedAt);
+        Policy policy = new Policy(id, policyNumber, holderName, productCode, effectiveDate, expiryDate, status, createdAt, updatedAt);
+        policy.contractNumber = contractNumber;
+        return policy;
     }
 
     private static boolean isBlank(String s) { return s == null || s.isBlank(); }
@@ -155,6 +160,7 @@ public final class Policy {
 
     public UUID id() { return id; }
     public String policyNumber() { return policyNumber; }
+    public String contractNumber() { return contractNumber; }
     public String holderName() { return holderName; }
     public String productCode() { return productCode; }
     public LocalDate effectiveDate() { return effectiveDate; }

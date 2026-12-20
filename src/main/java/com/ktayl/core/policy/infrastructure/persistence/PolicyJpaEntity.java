@@ -19,6 +19,9 @@ public class PolicyJpaEntity {
     @Column(name = "policy_number", nullable = false, unique = true)
     private String policyNumber;
 
+    @Column(name = "contract_number", unique = true, length = 13)
+    private String contractNumber;
+
     @Column(name = "holder_name", nullable = false)
     private String holderName;
 
@@ -42,9 +45,10 @@ public class PolicyJpaEntity {
 
     protected PolicyJpaEntity() {} // JPA
 
-    public PolicyJpaEntity(UUID id, String policyNumber, String holderName, String productCode, String status,
+    public PolicyJpaEntity(UUID id, String policyNumber, String contractNumber, String holderName, String productCode, String status,
             LocalDate effectiveDate, LocalDate expiryDate, Instant createdAt, Instant updatedAt) {
         this.id = id;
+        this.contractNumber = contractNumber;
         this.policyNumber = policyNumber;
         this.holderName = holderName;
         this.productCode = productCode;
@@ -55,6 +59,7 @@ public class PolicyJpaEntity {
         this.updatedAt = updatedAt;
     }
 
+    public String getContractNumber() { return contractNumber; }
     public UUID getId() { return id; }
     public String getPolicyNumber() { return policyNumber; }
     public String getHolderName() { return holderName; }

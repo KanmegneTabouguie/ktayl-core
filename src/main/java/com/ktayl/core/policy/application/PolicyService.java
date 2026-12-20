@@ -1,5 +1,6 @@
 package com.ktayl.core.policy.application;
 
+import com.ktayl.core.policy.domain.ContractNumber;
 import com.ktayl.core.policy.domain.Policy;
 import com.ktayl.core.policy.domain.PolicyAlreadyExistsException;
 import com.ktayl.core.policy.domain.PolicyNotFoundException;
@@ -56,7 +57,7 @@ public class PolicyService {
 
     @Transactional
     public Policy submit(UUID id, String actor) {
-        return transition(id, actor, "SUBMIT", null, Policy::submit);
+        return transition(requireForUpdate(id), actor, "SUBMIT", null, Policy::submit);
     }
 
     /**
@@ -67,18 +68,18 @@ public class PolicyService {
      */
     @Transactional
     public Policy activate(UUID id, String actor) {
-        Policy policy = require(id);
+        Policy policy = requireForUpdate(id);
         ScreeningOutcome outcome = screening.screen(
                 new PartyRef(policy.policyNumber(), policy.holderName(), null, null, null), BIND_GATE, actor);
         if ("HOLD".equals(outcome.verdict())) {
             throw new BindScreeningHoldException(policy.id(), outcome.alertId(), BIND_GATE);
         }
-        return transition(id, actor, "ACTIVATE", null, Policy::activate);
+        return transition(policy, actor, "ACTIVATE", null, (p, now) -> p.activate(now, policies::nextSerial));
     }
 
     @Transactional
     public Policy cancel(UUID id, String reason, String actor) {
-        return transition(id, actor, "CANCEL", reason, (p, now) -> p.cancel(reason, now));
+        return transition(requireForUpdate(id), actor, "CANCEL", reason, (p, now) -> p.cancel(reason, now));
     }
 
     /**
@@ -87,7 +88,7 @@ public class PolicyService {
      */
     @Transactional
     public Policy update(UUID id, UpdatePolicyCommand cmd, String actor) {
-        Policy policy = require(id);
+        Policy policy = requireForUpdate(id);
         PolicyStatus from = policy.status();
         policy.update(cmd.holderName(), cmd.productCode(), cmd.effectiveDate(), cmd.expiryDate(), Instant.now());
         policies.save(policy);
@@ -111,13 +112,21 @@ public class PolicyService {
         return policies.findByPolicyNumber(policyNumber);
     }
 
-    private Policy transition(UUID id, String actor, String action, String reason, Transition fn) {
-        Policy policy = require(id);
+    private Policy transition(Policy policy, String actor, String action, String reason, Transition fn) {
         PolicyStatus from = policy.status();
         fn.apply(policy, Instant.now());
         policies.save(policy);
         audit.record(policy.id(), action, from, policy.status(), actor, reason);
         return policy;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Policy> findByContractNumber(String number) {
+        return policies.findByContractNumber(ContractNumber.normalize(number));
+    }
+
+    private Policy requireForUpdate(UUID id) {
+        return policies.findForUpdate(id).orElseThrow(() -> new PolicyNotFoundException("no policy " + id));
     }
 
     private Policy require(UUID id) {

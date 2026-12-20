@@ -11,6 +11,12 @@ import java.util.UUID;
  */
 public interface PolicyRepository {
 
+    Optional<Policy> findForUpdate(UUID id);
+
+    Optional<Policy> findByContractNumber(String contractNumber);
+
+    int nextSerial(String prefix);
+
     Policy save(Policy policy);
 
     Optional<Policy> findById(UUID id);

@@ -1,15 +1,23 @@
 package com.ktayl.core.policy.infrastructure.persistence;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface PolicyJpaRepository extends JpaRepository<PolicyJpaEntity, UUID> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from PolicyJpaEntity p where p.id = :id")
+    Optional<PolicyJpaEntity> findForUpdate(@Param("id") UUID id);
+
+    Optional<PolicyJpaEntity> findByContractNumber(String contractNumber);
+
     Optional<PolicyJpaEntity> findByPolicyNumber(String policyNumber);
 
     /**

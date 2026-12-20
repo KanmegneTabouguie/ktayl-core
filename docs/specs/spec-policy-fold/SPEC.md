@@ -20,6 +20,8 @@ is the committed implementation contract that carries its requirements (`BF-POL-
 structured logs + health; 70% domain coverage. Premium = **metadata only** (ERPNext owns accounting; the
 premium→cash→GL chain is billing's, off the Underwriting bound-risk event — not re-implemented here).
 
+See the [contract numbering specification](contract-numbering.md) for customer-facing references.
+
 ## The coupling seam (the only consumer)
 **ktayl-underwriting** at bind, 4 calls (`app/bind/policy_client.py`): `POST /v1/policies` (409→resolve),
 `GET /v1/policies?policy_number=`, `POST /{id}/submit`, `POST /{id}/activate`. Claims / billing / ktayl-core

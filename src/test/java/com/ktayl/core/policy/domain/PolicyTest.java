@@ -30,13 +30,13 @@ class PolicyTest {
         Policy p = draft();
         p.submit(NOW);
         assertThat(p.status()).isEqualTo(PolicyStatus.SUBMITTED);
-        p.activate(NOW);
+        p.activate(NOW, prefix -> 1);
         assertThat(p.status()).isEqualTo(PolicyStatus.ACTIVE);
     }
 
     @Test
     void transitions_run_only_from_their_legal_predecessor() {
-        assertThatThrownBy(() -> draft().activate(NOW)).isInstanceOf(IllegalPolicyTransitionException.class); // DRAFT can't activate
+        assertThatThrownBy(() -> draft().activate(NOW, prefix -> 1)).isInstanceOf(IllegalPolicyTransitionException.class); // DRAFT can't activate
         Policy p = draft();
         p.submit(NOW);
         assertThatThrownBy(() -> p.submit(NOW)).isInstanceOf(IllegalPolicyTransitionException.class); // double submit
@@ -108,7 +108,7 @@ class PolicyTest {
     private Policy active() {
         Policy p = draft();
         p.submit(NOW);
-        p.activate(NOW);
+        p.activate(NOW, prefix -> 1);
         return p;
     }
 }

@@ -58,7 +58,7 @@ class PolicyApiContractTest {
     }
 
     private static Policy policy(PolicyStatus status) {
-        return Policy.rehydrate(ID, "POL-1", "ACME SA", "MARINE",
+        return Policy.rehydrate(ID, "POL-1", status == PolicyStatus.ACTIVE ? "MA-26-0000001" : null, "ACME SA", "MARINE",
                 LocalDate.of(2026, 1, 1), LocalDate.of(2027, 1, 1), status,
                 Instant.parse("2026-11-15T10:00:00Z"), Instant.parse("2026-11-15T10:00:00Z"));
     }
@@ -215,5 +215,16 @@ class PolicyApiContractTest {
         mvc.perform(post("/v1/policies").with(svc())
                         .contentType("application/json").content("{ not json"))
                 .andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    void contractLookupReturnsBothReferences() throws Exception {
+        when(policies.findByContractNumber("ma260000001")).thenReturn(Optional.of(policy(PolicyStatus.ACTIVE)));
+        mvc.perform(get("/v1/policies").param("contract_number", "ma260000001").with(svc()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].contract_number").value("MA-26-0000001"))
+                .andExpect(jsonPath("$.items[0].policy_number").value("POL-1"));
+        mvc.perform(get("/v1/policies").param("contract_number", "ma260000001").param("policy_number", "POL-1").with(svc()))
+                .andExpect(status().isBadRequest());
     }
 }

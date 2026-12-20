@@ -90,6 +90,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         policy_number: { type: string }
+        contract_number: { type: string, nullable: true, readOnly: true, example: CP-26-0048291, description: Assigned at activation. Legacy policies may have no contract number. }
         holder_name: { type: string }
         product_code: { type: string }
         status: { type: string, enum: [DRAFT, SUBMITTED, ACTIVE, AMENDED, CANCELLED, EXPIRED] }
@@ -224,13 +225,15 @@ paths:
         '422': { description: invalid policy, content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } } }
       x-status: live
     get:
-      summary: List policies (keyset page) or resolve by policy_number
+      summary: List policies (keyset page) or resolve by policy_number or contract_number
       description: >
-        Always 200 with a `{"items":[…],"next_cursor":…}` envelope (never a bare object / 404). Two modes:
+        Successful lookups return a `{"items":[…],"next_cursor":…}` envelope, including for zero matches.
+        Use one number at a time. `?contract_number=CP-26-0048291` accepts lowercase and optional hyphens.
         `?policy_number=` → the 409-resolve lookup (a 0/1-item list); otherwise a keyset page with optional
-        `?status=`, `?cursor=` (opaque) and `?limit=` (1–100, default 20). An invalid status or cursor → 400.
+        `?status=`, `?cursor=` (opaque) and `?limit=` (1–100, default 20). An invalid status, cursor, malformed contract number or both number parameters return 400.
       security: [{ authentikOidc: [] }]
       parameters:
+        - { name: contract_number, in: query, required: false, schema: { type: string } }
         - { name: policy_number, in: query, required: false, schema: { type: string } }
         - { name: status, in: query, required: false, schema: { type: string, enum: [DRAFT, SUBMITTED, ACTIVE, AMENDED, CANCELLED, EXPIRED] } }
         - { name: cursor, in: query, required: false, schema: { type: string } }
