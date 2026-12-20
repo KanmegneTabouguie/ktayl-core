@@ -38,7 +38,7 @@ public class StripePaymentGateway implements PaymentGatewayClient {
             PaymentIntentCreateParams params = PaymentIntentCreateParams.builder()
                     .setAmount(amountMinor)
                     .setCurrency(currency.toLowerCase())
-                    .addPaymentMethodType("sepa_debit")
+                    .addAllowedPaymentMethodType(PaymentIntentCreateParams.AllowedPaymentMethodType.SEPA_DEBIT)
                     .build();
             RequestOptions options = RequestOptions.builder().setIdempotencyKey(clientKey).build();
             PaymentIntent intent = stripe.paymentIntents().create(params, options);
