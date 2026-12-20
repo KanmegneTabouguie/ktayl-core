@@ -88,7 +88,7 @@ jobs:
       - name: Check source for secrets and high-risk configuration
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" "$TRIVY_IMAGE" fs \
-            --scanners secret,misconfig --severity HIGH,CRITICAL --exit-code 1 \
+            --offline-scan --scanners secret,misconfig --severity HIGH,CRITICAL --exit-code 1 \
             --format json /src > "$RUNNER_TEMP/source.json" || {
               jq -r '.Results[] | .Target as $file | (.Secrets[]?, .Misconfigurations[]?) | [$file, (.RuleID // .ID), .Severity] | @tsv' "$RUNNER_TEMP/source.json"
               exit 1
