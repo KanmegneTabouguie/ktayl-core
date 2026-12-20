@@ -1,7 +1,7 @@
 """ktayl-core — C4 **Container** view (diagram-as-code).
 
 mingrammer `diagrams` + Graphviz. Self-contained so it lives with the ktayl-core docs.
-ktayl-core is an insurance-LOB **modular monolith** (Spring Boot + Spring Modulith, Java 21);
+ktayl-core is an insurance-LOB **modular monolith** (Spring Boot + Spring Modulith, Java 25);
 first module = Billing (premium→cash→GL). Facts from docs/architecture/solution-architecture.md
 + the ADRs + src/main/java package structure.
 
@@ -74,7 +74,7 @@ with Diagram(
     with Cluster("Messaging  ·  shared infra", graph_attr=cl(GREEN)):
         nats = node(Nats, "NATS JetStream\nstream UNDERWRITING_EVENTS", icon="nats.png")
 
-    with Cluster("ktayl-core  ·  ns ktayl-core  ·  Spring Boot 3.5 · Java 21 · :8080", graph_attr=cl(CYAN)):
+    with Cluster("ktayl-core  ·  ns ktayl-core  ·  Spring Boot 3.5 · Java 25 · :8080", graph_attr=cl(CYAN)):
         with Cluster("Spring Modulith modules (one deployable)", graph_attr=cl(AMBER)):
             ingest = Blank("billing.ingest\nUnderwritingEventConsumer\n(durable, manual-ack)")
             invoicing = Blank("billing.invoicing\nInvoiceService +\nInstallmentScheduler")

@@ -1,7 +1,7 @@
 # C4 — Container view (ktayl-core)
 
 > The container-level architecture of **ktayl-core**, the insurance-LOB **modular monolith**
-> (Spring Boot + Spring Modulith, Java 21). First module: **Billing** (premium → cash → GL).
+> (Spring Boot + Spring Modulith, Java 25). First module: **Billing** (premium → cash → GL).
 > This diagram is **generated from code** — [`docs/diagrams/ktayl_core_container.py`](../diagrams/ktayl_core_container.py)
 > (mingrammer `diagrams` + Graphviz) — so it never drifts from a hand-drawn canvas. Edit the `.py`,
 > run `python ktayl_core_container.py`, and commit the refreshed image.

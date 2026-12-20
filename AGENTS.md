@@ -19,7 +19,7 @@ pitfalls). NOT a repo overview — read the code for structure. Keep this small.
 
 ## Command catches
 - **Build + the boundary guard:** `mvn -B -ntp verify` (runs `ModularityTests`; no wrapper — use `mvn`).
-  Java 21.
+  Java 25.
 - **Prove the guard bites:** temporarily reference another CLOSED module's `internal` type → `verify()`
   fails. Never commit that.
 

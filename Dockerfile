@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
-# ---- build stage: Maven + Temurin 21 (self-contained; tests run in CI, skipped here) ----
-FROM maven:3.9-eclipse-temurin-21 AS build
+# ---- build stage: Maven + Temurin 25 (self-contained; tests run in CI, skipped here) ----
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /app
 # cache dependencies first (pom only) → faster rebuilds when only src changes
 COPY pom.xml .
@@ -9,8 +9,8 @@ RUN mvn -B -q dependency:go-offline
 COPY src ./src
 RUN mvn -B -q -DskipTests clean package
 
-# ---- runtime stage: Temurin 21 JRE, NON-ROOT (Gatekeeper require-non-root) ----
-FROM eclipse-temurin:21-jre-jammy AS runtime
+# ---- runtime stage: Temurin 25 JRE, NON-ROOT (Gatekeeper require-non-root) ----
+FROM eclipse-temurin:25-jre-noble AS runtime
 # Trust the minicloud CA in the JVM truststore. The Authentik OIDC issuer (auth.devandre.sbs) resolves
 # via split-horizon DNS to the INTERNAL ingress (10.0.0.200), which serves a minicloud-CA cert — the
 # resource-server's lazy JWKS fetch TLS-fails without this, so every bearer token 401s. CA injected at

@@ -1,7 +1,7 @@
 # ktayl-core
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Java](https://img.shields.io/badge/Java-21-blue)](https://adoptium.net/)
+[![Java](https://img.shields.io/badge/Java-25-blue)](https://adoptium.net/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-brightgreen)](https://spring.io/projects/spring-boot)
 [![Spring Modulith](https://img.shields.io/badge/Spring%20Modulith-1.4-green)](https://spring.io/projects/spring-modulith)
 [![Supply chain: cosign](https://img.shields.io/badge/supply%20chain-cosign%20signed-green)](https://github.com/sigstore/cosign)
@@ -56,7 +56,7 @@ Authentik SSO ─▶ Ingress ─▶ ktayl-core (Spring Boot, one pod set)
 
 | Component | Choice |
 |---|---|
-| Runtime | Java 21 (LTS) |
+| Runtime | Java 25 (LTS) |
 | Framework | Spring Boot 3.5 + **Spring Modulith 1.4** (module boundaries + application events + verification) |
 | Build | Maven |
 | Persistence | Spring Data JPA + **Flyway** (migrations per module), PostgreSQL schema-per-module |
@@ -67,10 +67,14 @@ Authentik SSO ─▶ Ingress ─▶ ktayl-core (Spring Boot, one pod set)
 
 ## Getting Started
 
+Use JDK 25 and Maven. Verification requires Docker for PostgreSQL Testcontainers.
+On macOS with Homebrew, select the project JDK in your shell with
+`export JAVA_HOME="$(brew --prefix openjdk@25)/libexec/openjdk.jdk/Contents/Home"`.
+
 ```bash
-./mvnw spring-boot:run        # local (needs a Postgres; see docker-compose for L2)
-./mvnw test                   # L0+L1 (unit) + the ModularityTests boundary verification
-./mvnw verify                 # + L2 integration (Testcontainers Postgres)
+mvn -version                 # confirm Java 25
+mvn -B -ntp verify           # tests, module boundaries and Checkstyle
+mvn spring-boot:run          # requires a configured PostgreSQL database
 ```
 
 ## Status

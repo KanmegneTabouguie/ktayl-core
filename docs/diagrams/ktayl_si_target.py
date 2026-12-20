@@ -76,7 +76,7 @@ with Diagram(
         bff_cust = Server("customer-BFF")
 
     # ---------------------------------------------------------------- ktayl-core (THE monolith)
-    with Cluster("ktayl-core  ·  ONE deployable · Spring Modulith · Java 21 · 2–3 replicas", graph_attr=cl(CYAN)):
+    with Cluster("ktayl-core  ·  ONE deployable · Spring Modulith · Java 25 · 2–3 replicas", graph_attr=cl(CYAN)):
 
         with Cluster("Application / Orchestration layer  (in-process — NOT a service)", graph_attr=cl(VIOLET)):
             orch = Blank("Process / Transaction services\n(bind, FNOL, invoice-run) +\npublished context APIs + domain events")

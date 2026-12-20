@@ -9,7 +9,7 @@ was split into independent, polyglot services (Policy = Go, Underwriting = Pytho
 IAM = NestJS). For a tightly-coupled core under one solo owner, that bought the cost of distribution
 (network, polyglot tax, a distributed monolith on the bind path) without the benefit it's meant to pay
 for (independent teams/scaling). The correction — already the org rule in
-`architecture-strategy.md` (*modular-monolith-first*) — is to make **`ktayl-core` (Java 21 + Spring
+`architecture-strategy.md` (*modular-monolith-first*) — is to make **`ktayl-core` (Java 25 + Spring
 Modulith) the default home for insurance business domains as modules**, and to migrate existing
 services **only where evidence justifies it**.
 
@@ -61,7 +61,7 @@ modular-monolith decisions — extend as contexts/capabilities land):
 ```
 Next.js (one app / few BFFs)
         │
-  ktayl-core  (Java 21 + Spring Modulith) — ONE deployable app, 2–3 replicas, ONE CNPG (schema-per-module)
+  ktayl-core  (Java 25 + Spring Modulith) — ONE deployable app, 2–3 replicas, ONE CNPG (schema-per-module)
     modules: Party/Customer · Distribution · Product&Policy · Underwriting · Claims ·
              Billing&Finance · Reinsurance · Risk-Eng · Intl-Programs · Compliance&Audit ·
              Documents · Complaints · Submission · Procurement

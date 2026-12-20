@@ -4,7 +4,7 @@ metadata:
   name: ktayl-core
   title: ktayl-core — Insurance LOB (modular monolith)
   description: >-
-    Insurance-LOB modular monolith (Spring Boot + Spring Modulith, Java 21) for the ktayl-solution IS.
+    Insurance-LOB modular monolith (Spring Boot + Spring Modulith, Java 25) for the ktayl-solution IS.
     First module: Billing (premium → cash → GL).
   annotations:
     github.com/project-slug: andrelair-platform/ktayl-core

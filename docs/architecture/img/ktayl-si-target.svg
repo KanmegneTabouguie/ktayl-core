@@ -26,9 +26,9 @@
 <text xml:space="preserve" text-anchor="middle" x="960.25" y="-1408.75" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="#f59e0b">BFF &#160;· &#160;per&#45;channel API shaping (server&#45;side)</text>
 </g>
 <g id="clust4" class="cluster">
-<title>cluster_ktayl&#45;core &#160;· &#160;ONE deployable · Spring Modulith · Java 21 · 2–3 replicas</title>
+<title>cluster_ktayl&#45;core &#160;· &#160;ONE deployable · Spring Modulith · Java 25 · 2–3 replicas</title>
 <path fill="#111c33" stroke="#22d3ee" stroke-width="1.6" d="M254,-320.9C254,-320.9 1021,-320.9 1021,-320.9 1027,-320.9 1033,-326.9 1033,-332.9 1033,-332.9 1033,-1170.8 1033,-1170.8 1033,-1176.8 1027,-1182.8 1021,-1182.8 1021,-1182.8 254,-1182.8 254,-1182.8 248,-1182.8 242,-1176.8 242,-1170.8 242,-1170.8 242,-332.9 242,-332.9 242,-326.9 248,-320.9 254,-320.9"/>
-<text xml:space="preserve" text-anchor="middle" x="473.5" y="-1166.45" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="#22d3ee">ktayl&#45;core &#160;· &#160;ONE deployable · Spring Modulith · Java 21 · 2–3 replicas</text>
+<text xml:space="preserve" text-anchor="middle" x="473.5" y="-1166.45" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="#22d3ee">ktayl&#45;core &#160;· &#160;ONE deployable · Spring Modulith · Java 25 · 2–3 replicas</text>
 </g>
 <g id="clust5" class="cluster">
 <title>cluster_Application / Orchestration layer &#160;(in&#45;process — NOT a service)</title>

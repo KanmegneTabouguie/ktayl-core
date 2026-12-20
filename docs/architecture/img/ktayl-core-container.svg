@@ -16,9 +16,9 @@
 <text xml:space="preserve" text-anchor="middle" x="349.05" y="-300.45" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="#34d399">Messaging &#160;· &#160;shared infra</text>
 </g>
 <g id="clust2" class="cluster">
-<title>cluster_ktayl&#45;core &#160;· &#160;ns ktayl&#45;core &#160;· &#160;Spring Boot 3.5 · Java 21 · :8080</title>
+<title>cluster_ktayl&#45;core &#160;· &#160;ns ktayl&#45;core &#160;· &#160;Spring Boot 3.5 · Java 25 · :8080</title>
 <path fill="#111c33" stroke="#22d3ee" stroke-width="1.6" d="M659.3,-307.8C659.3,-307.8 1492.4,-307.8 1492.4,-307.8 1498.4,-307.8 1504.4,-313.8 1504.4,-319.8 1504.4,-319.8 1504.4,-1025.8 1504.4,-1025.8 1504.4,-1031.8 1498.4,-1037.8 1492.4,-1037.8 1492.4,-1037.8 659.3,-1037.8 659.3,-1037.8 653.3,-1037.8 647.3,-1031.8 647.3,-1025.8 647.3,-1025.8 647.3,-319.8 647.3,-319.8 647.3,-313.8 653.3,-307.8 659.3,-307.8"/>
-<text xml:space="preserve" text-anchor="middle" x="850.3" y="-1021.45" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="#22d3ee">ktayl&#45;core &#160;· &#160;ns ktayl&#45;core &#160;· &#160;Spring Boot 3.5 · Java 21 · :8080</text>
+<text xml:space="preserve" text-anchor="middle" x="850.3" y="-1021.45" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="#22d3ee">ktayl&#45;core &#160;· &#160;ns ktayl&#45;core &#160;· &#160;Spring Boot 3.5 · Java 25 · :8080</text>
 </g>
 <g id="clust3" class="cluster">
 <title>cluster_Spring Modulith modules (one deployable)</title>

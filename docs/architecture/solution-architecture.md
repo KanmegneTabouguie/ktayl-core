@@ -159,7 +159,7 @@ Cert: **BC02 + BC03**.
 ## 8. Decision log (ADRs)
 | ADR | Decision | Trade-off settled |
 |---|---|---|
-| [001](adr/ADR-001-stack-spring-modulith.md) | Spring Boot + Spring Modulith (Java 21) | transactional-insurance fit + **enforced** module boundaries vs NestJS velocity |
+| [001](adr/ADR-001-stack-spring-modulith.md) | Spring Boot + Spring Modulith (Java 25) | transactional-insurance fit + **enforced** module boundaries vs NestJS velocity |
 | [002](adr/ADR-002-payment-psp-stripe-sepa.md) | Stripe test + SEPA DD, webhook-driven | domain-correct EU premium + real PSP mechanics vs mock simplicity |
 | [003](adr/ADR-003-ingest-underwriting-event.md) | ingest the UW bound-risk event via a JetStream stream | reliable/replayable + zero UW change vs a PAS poll (PAS has no premium) |
 

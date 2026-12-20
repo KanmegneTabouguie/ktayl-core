@@ -1,5 +1,7 @@
 # ADR-001 — ktayl-core stack: Spring Boot + Spring Modulith (Java 21)
 
+> Runtime update (2026-12-20) — ktayl-core now targets Java 25 LTS for compilation, CI and container runtime. The original decision below records the Java 21 baseline.
+
 - **Status:** Accepted (2026-10-05)
 - **Owner:** AndreLiar (SA/TL)
 - **Context gate:** `tech-stack-selection.md` (mandatory onboarding ADR) + `architecture-strategy.md`
