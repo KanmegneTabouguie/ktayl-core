@@ -20,7 +20,7 @@
     <properties>
         <java.version>25</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
-        <spring-modulith.version>1.4.13</spring-modulith.version>
+        <spring-modulith.version>2.2.0</spring-modulith.version>
         <!-- override Boot 3.5.16's tomcat 10.1.55 → 10.1.60: clears CVE-2026-65182/65905/68525
              (fixed in 10.1.58). Revisit when a Boot patch pins >= 10.1.60. -->
         <tomcat.version>10.1.60</tomcat.version>
