@@ -4,7 +4,7 @@
 [![Java](https://img.shields.io/badge/Java-25-blue)](https://adoptium.net/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-brightgreen)](https://spring.io/projects/spring-boot)
 [![Spring Modulith](https://img.shields.io/badge/Spring%20Modulith-1.4-green)](https://spring.io/projects/spring-modulith)
-[![Supply chain: cosign](https://img.shields.io/badge/supply%20chain-cosign%20signed-green)](https://github.com/sigstore/cosign)
+[![CI](https://github.com/KanmegneTabouguie/ktayl-core/actions/workflows/ci.yml/badge.svg)](https://github.com/KanmegneTabouguie/ktayl-core/actions/workflows/ci.yml)
 
 > The ktayl-solution **insurance-LOB modular monolith** — a single Spring Boot application whose
 > business domains are **Spring Modulith modules** (one deployable, one Postgres, schema-per-module),
@@ -64,6 +64,19 @@ Authentik SSO ─▶ Ingress ─▶ ktayl-core (Spring Boot, one pod set)
 | AuthN | Authentik OIDC (resource-server; the console/portal is SSO-gated) |
 | Registry / GitOps | ghcr (prod) + Harbor (dev) · ArgoCD · **Kargo git-Warehouse** (JVM base-layer date breaks NewestBuild) |
 | Deploy | GAP wrapper chart `minicloud-gitops/services/ktayl-core/helm/`, ns `ktayl-core` / `ktayl-core-prod` |
+
+## Continuous integration
+
+CI runs on pushes and pull requests to main, weekly, and on manual dispatch.
+CodeQL reports Java, Python and workflow findings in GitHub Code Scanning.
+Dependency review fails pull requests introducing high or critical vulnerabilities.
+Trivy checks source secrets and configuration, then scans the locally built image.
+Critical image vulnerabilities fail CI unless listed in `.trivyignore`. The current
+exceptions expire after 2026-12-31 UTC. Each successful inventory run retains a
+CycloneDX SBOM and unfiltered vulnerability report for 30 days under the
+`supply-chain-<commit>` artifact. CI does not publish images.
+
+Dependabot checks Maven, Actions, Docker and diagram dependencies weekly.
 
 ## Getting Started
 

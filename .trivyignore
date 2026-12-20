@@ -1,8 +1,8 @@
 # ───────────────────────────────────────────────────────────────────────────────────────────────────
 # Trivy CRITICAL-gate suppressions — ACCEPTED RISK with justification + revisit trigger (2026-11-13).
 # Each entry is a VEX-style "not affected" determination for ktayl-core's ACTUAL usage — NOT a blanket
-# mute. Re-evaluate on every Spring bump; DELETE an entry the moment a usable fix lands. A change to this
-# file re-triggers the image build + rescan (it is in the CI paths filter), so the gate re-evaluates.
+# mute. Re-evaluate on every Spring bump; DELETE an entry the moment a usable fix lands. CI applies these exceptions only through 2026-12-31 UTC.
+# The archived vulnerability report always includes the full findings.
 #
 # CVE-2026-47884 (CRITICAL) — spring-webmvc 6.2.19: RCE via improper path limitation in XsltView.
 # CVE-2026-47890 (CRITICAL) — spring-webmvc 6.2.19: stream corruption in SSE with view rendering.

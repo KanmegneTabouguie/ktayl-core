@@ -1,28 +1,131 @@
 name: CI
 
-# Build + test the modular monolith. `mvn verify` compiles, runs the unit/integration
-# tests, AND runs the Spring Modulith ModularityTests (ApplicationModules.verify) — so a
-# green check means the module boundaries are intact. No deploy/registry steps (standalone).
-
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-test:
     name: Build + test (incl. Spring Modulith boundary verification)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: 25
           cache: maven
-      - name: mvn verify
+      - name: Tests, module boundaries and Checkstyle
         run: mvn -B -ntp verify
+
+  codeql:
+    name: CodeQL / ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [java-kotlin, actions, python]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        if: matrix.language == 'java-kotlin'
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.language == 'java-kotlin' && 'manual' || 'none' }}
+          queries: security-extended
+      - name: Compile Java with CodeQL tracing
+        if: matrix.language == 'java-kotlin'
+        run: mvn -B -ntp clean test-compile
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          category: /language:${{ matrix.language }}
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5
+        with:
+          fail-on-severity: high
+
+  supply-chain:
+    name: Source and image scans + CycloneDX SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TRIVY_IMAGE: aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check source for secrets and high-risk configuration
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" "$TRIVY_IMAGE" fs \
+            --scanners secret,misconfig --severity HIGH,CRITICAL --exit-code 1 \
+            --format json /src > "$RUNNER_TEMP/source.json" || {
+              jq -r '.Results[] | .Target as $file | (.Secrets[]?, .Misconfigurations[]?) | [$file, (.RuleID // .ID), .Severity] | @tsv' "$RUNNER_TEMP/source.json"
+              exit 1
+            }
+      - name: Build local runtime image
+        run: |
+          docker build --pull -t "ktayl-core:$GITHUB_SHA" .
+          docker save -o "$RUNNER_TEMP/runtime.tar" "ktayl-core:$GITHUB_SHA"
+      - name: Generate inventory and vulnerability report
+        id: inventory
+        run: |
+          mkdir -p "$RUNNER_TEMP/reports"
+          docker volume create trivy-cache
+          scan() {
+            docker run --rm -v trivy-cache:/root/.cache/trivy \
+              -v "$RUNNER_TEMP/runtime.tar:/runtime.tar:ro" \
+              "$TRIVY_IMAGE" image --input /runtime.tar --timeout 12m "$@"
+          }
+          scan --format cyclonedx > "$RUNNER_TEMP/reports/sbom.cdx.json"
+          jq -e '.bomFormat == "CycloneDX" and (.components | length > 0)' "$RUNNER_TEMP/reports/sbom.cdx.json"
+          scan --scanners vuln --format json > "$RUNNER_TEMP/reports/vulnerabilities.json"
+      - name: Retain SBOM and unfiltered findings
+        if: always() && steps.inventory.outcome != 'skipped'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: supply-chain-${{ github.sha }}
+          path: ${{ runner.temp }}/reports/*.json
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Block critical vulnerabilities outside reviewed exceptions
+        run: |
+          jq -r '.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL") | .VulnerabilityID' \
+            "$RUNNER_TEMP/reports/vulnerabilities.json" | sort -u > "$RUNNER_TEMP/critical"
+          if [[ $(date -u +%F) < 2027-01-01 ]]; then
+            awk '/^CVE-[0-9]{4}-[0-9]+$/ {print}' .trivyignore | sort -u > "$RUNNER_TEMP/accepted"
+          else
+            : > "$RUNNER_TEMP/accepted"
+          fi
+          comm -23 "$RUNNER_TEMP/critical" "$RUNNER_TEMP/accepted" | tee "$RUNNER_TEMP/blocking"
+          test ! -s "$RUNNER_TEMP/blocking"
