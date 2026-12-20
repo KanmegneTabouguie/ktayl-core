@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- build stage: Maven + Temurin 25 (self-contained; tests run in CI, skipped here) ----
-FROM maven:3.9-eclipse-temurin-25 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 WORKDIR /app
 # cache dependencies first (pom only) → faster rebuilds when only src changes
 COPY pom.xml .
