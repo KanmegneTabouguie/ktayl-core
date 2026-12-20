@@ -6,6 +6,7 @@ import com.stripe.net.RequestOptions;
 import com.stripe.param.PaymentIntentCreateParams;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
@@ -28,8 +29,13 @@ public class StripePaymentGateway implements PaymentGatewayClient {
 
     private final StripeClient stripe;
 
+    @Autowired
     public StripePaymentGateway(@Value("${billing.stripe.secret-key}") String secretKey) {
-        this.stripe = new StripeClient(secretKey);
+        this(new StripeClient(secretKey));
+    }
+
+    StripePaymentGateway(StripeClient stripe) {
+        this.stripe = stripe;
     }
 
     @Override
@@ -37,11 +43,11 @@ public class StripePaymentGateway implements PaymentGatewayClient {
         try {
             PaymentIntentCreateParams params = PaymentIntentCreateParams.builder()
                     .setAmount(amountMinor)
-                    .setCurrency(currency.toLowerCase())
+                    .setCurrency(currency.toLowerCase(java.util.Locale.ROOT))
                     .addAllowedPaymentMethodType(PaymentIntentCreateParams.AllowedPaymentMethodType.SEPA_DEBIT)
                     .build();
             RequestOptions options = RequestOptions.builder().setIdempotencyKey(clientKey).build();
-            PaymentIntent intent = stripe.paymentIntents().create(params, options);
+            PaymentIntent intent = stripe.v1().paymentIntents().create(params, options);
             log.info("created Stripe PaymentIntent {} ({}) for {} {} eurocents",
                     intent.getId(), intent.getStatus(), amountMinor, currency);
             return new PspIntent(intent.getId(), intent.getStatus());

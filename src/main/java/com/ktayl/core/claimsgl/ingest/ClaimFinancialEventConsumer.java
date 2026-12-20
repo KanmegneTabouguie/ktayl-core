@@ -1,6 +1,6 @@
 package com.ktayl.core.claimsgl.ingest;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.nats.client.Connection;
 import io.nats.client.ConsumerContext;
 import io.nats.client.MessageConsumer;
@@ -83,7 +83,7 @@ public class ClaimFinancialEventConsumer {
             ClaimFinancialEvent event = mapper.readValue(msg.getData(), ClaimFinancialEvent.class);
             gl.record(event);
             msg.ack();
-        } catch (IllegalArgumentException | com.fasterxml.jackson.core.JacksonException poison) {
+        } catch (IllegalArgumentException | tools.jackson.core.JacksonException poison) {
             log.warn("poison claim-financial message TERMed: {}", poison.getMessage());
             msg.term();
         } catch (Exception transientErr) {

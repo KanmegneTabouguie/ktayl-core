@@ -1,7 +1,6 @@
 package com.ktayl.core.submission.infrastructure.underwriting;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ktayl.core.submission.domain.UnderwritingPort;
 import com.ktayl.core.submission.domain.UnderwritingSubmissionRequest;
 import java.util.LinkedHashMap;
@@ -75,7 +74,7 @@ public class UnderwritingHttpAdapter implements UnderwritingPort {
             }
             log.info("underwriting handoff created UW submission {}", id);
             return id;
-        } catch (JsonProcessingException | RuntimeException e) {
+        } catch (RuntimeException e) {
             // Surface the failure — the use case turns it into a 502 (never a silent success). The submission
             // is already ROUTED locally; the handoff is retryable.
             throw new HandoffTransportException(e.getMessage(), e);

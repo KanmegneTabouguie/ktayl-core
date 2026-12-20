@@ -2,8 +2,7 @@ package com.ktayl.core.billing.ingest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.json.JsonMapper;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 
@@ -31,7 +30,7 @@ class BoundRiskEventContractTest {
             }
             """;
 
-    private final JsonMapper mapper = JsonMapper.builder().addModule(new JavaTimeModule()).build();
+    private final JsonMapper mapper = JsonMapper.builder().build();
 
     @Test
     void deserializes_the_real_underwriting_payload() throws Exception {

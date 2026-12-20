@@ -32,7 +32,7 @@ external systems.
 ## 2. Container / module view (C4 — Container)
 
 ```
-ktayl-core  (Spring Boot 3.5, one pod set)
+ktayl-core  (Spring Boot 4.2, one pod set)
   com.ktayl.core
     ├── billing/                         ← Spring Modulith @ApplicationModule
     │     api/         REST controllers (SSO-gated) + StripeWebhookController (/webhooks/stripe, NOT SSO), DTOs

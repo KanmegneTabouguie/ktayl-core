@@ -42,9 +42,11 @@ management:
   tracing:
     sampling:
       probability: ${OTEL_TRACES_SAMPLING:1.0}
-  otlp:
+  opentelemetry:
     tracing:
-      endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://otelcol-opentelemetry-collector.observability.svc:4318/v1/traces}
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://otelcol-opentelemetry-collector.observability.svc:4318/v1/traces}
 
 # LOGS (ADR-012): structured JSON to stdout (the 12-factor event stream) → Promtail → Loki. Micrometer
 # Tracing injects traceId/spanId into the MDC, so every log line is CORRELATED to its trace — this is

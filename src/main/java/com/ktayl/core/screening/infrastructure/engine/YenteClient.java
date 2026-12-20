@@ -1,7 +1,6 @@
 package com.ktayl.core.screening.infrastructure.engine;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ktayl.core.screening.domain.Bucket;
 import com.ktayl.core.screening.domain.Hit;
 import com.ktayl.core.screening.domain.Party;
@@ -80,7 +79,7 @@ public class YenteClient implements ScreeningEngine {
             return new ScreeningResult(datasetVersion, hits);
         } catch (ScreeningEngineUnavailableException e) {
             throw e;
-        } catch (JsonProcessingException | RuntimeException e) {
+        } catch (RuntimeException e) {
             // Fail-closed: never silent-ALLOW. Any transport/HTTP/serialize/parse error → HOLD upstream.
             throw new ScreeningEngineUnavailableException("yente match failed: " + e.getMessage(), e);
         }

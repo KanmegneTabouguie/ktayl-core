@@ -74,7 +74,7 @@ with Diagram(
     with Cluster("Messaging  ·  shared infra", graph_attr=cl(GREEN)):
         nats = node(Nats, "NATS JetStream\nstream UNDERWRITING_EVENTS", icon="nats.png")
 
-    with Cluster("ktayl-core  ·  ns ktayl-core  ·  Spring Boot 3.5 · Java 25 · :8080", graph_attr=cl(CYAN)):
+    with Cluster("ktayl-core  ·  ns ktayl-core  ·  Spring Boot 4.2 · Java 25 · :8080", graph_attr=cl(CYAN)):
         with Cluster("Spring Modulith modules (one deployable)", graph_attr=cl(AMBER)):
             ingest = Blank("billing.ingest\nUnderwritingEventConsumer\n(durable, manual-ack)")
             invoicing = Blank("billing.invoicing\nInvoiceService +\nInstallmentScheduler")

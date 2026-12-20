@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: weekly
     groups:
+      spring-platform:
+        patterns:
+          - "org.springframework.boot:spring-boot-starter-parent"
+          - "org.springframework.modulith:spring-modulith-bom"
       maven-compatible:
         update-types: [minor, patch]
   - package-ecosystem: github-actions

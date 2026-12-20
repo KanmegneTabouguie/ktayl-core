@@ -118,14 +118,7 @@ jobs:
           path: ${{ runner.temp }}/reports/*.json
           retention-days: 30
           if-no-files-found: warn
-      - name: Block critical vulnerabilities outside reviewed exceptions
+      - name: Block critical vulnerabilities
         run: |
-          jq -r '.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL") | .VulnerabilityID' \
-            "$RUNNER_TEMP/reports/vulnerabilities.json" | sort -u > "$RUNNER_TEMP/critical"
-          if [[ $(date -u +%F) < 2027-01-01 ]]; then
-            awk '/^CVE-[0-9]{4}-[0-9]+$/ {print}' .trivyignore | sort -u > "$RUNNER_TEMP/accepted"
-          else
-            : > "$RUNNER_TEMP/accepted"
-          fi
-          comm -23 "$RUNNER_TEMP/critical" "$RUNNER_TEMP/accepted" | tee "$RUNNER_TEMP/blocking"
-          test ! -s "$RUNNER_TEMP/blocking"
+          jq -er '[.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL") | .VulnerabilityID]
+            | unique | if length == 0 then true else error(join(", ")) end' "$RUNNER_TEMP/reports/vulnerabilities.json"

@@ -1,6 +1,6 @@
 package com.ktayl.core.billing.ingest;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.nats.client.Connection;
 import io.nats.client.ConsumerContext;
 import io.nats.client.MessageConsumer;
@@ -88,7 +88,7 @@ public class UnderwritingEventConsumer {
             BoundRiskEvent event = mapper.readValue(msg.getData(), BoundRiskEvent.class);
             ingest.ingest(event);
             msg.ack();
-        } catch (IllegalArgumentException | com.fasterxml.jackson.core.JacksonException poison) {
+        } catch (IllegalArgumentException | tools.jackson.core.JacksonException poison) {
             log.warn("poison bound-risk message TERMed: {}", poison.getMessage());
             msg.term();
         } catch (Exception transientErr) {
